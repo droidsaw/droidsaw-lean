@@ -8,12 +8,13 @@ This is a Lake workspace (`lakefile.lean`); it is not in the Rust dependency gra
 
 ## What's proved
 
-7 source files. 20 theorem declarations. Counts produced by `grep -cE '^(theorem|lemma)' Droidsaw/**/*.lean`.
+20 theorems across 6 source files. Counts produced by `grep -cE '^(theorem|lemma)' Droidsaw/**/*.lean`.
+
+A seventh file, `Droidsaw/Common/Graph/Spec.lean`, holds the relational definitions every graph theorem is stated over (`CFG`, `CFG.acyclic`, `Dominates`, `PostDom`, `Path`) and declares no theorems itself.
 
 | File | Theorems | What it proves |
 |---|---|---|
 | `Droidsaw/Apk/AXML.lean` | 3 | `axml_parse_terminates`, `axml_total`, `axml_rejects_escher`. Chunk-walk terminates; parser returns ok or err on any byte list; parse result is acyclic (no element is its own descendant). Backs `droidsaw_apk::binary_xml::BinaryXml::decode`. |
-| `Droidsaw/Common/Graph/Spec.lean` | 0 | Relational definitions only: `CFG`, `CFG.acyclic`, `Dominates`, `PostDom`, `Path`. The abstract objects every graph theorem is stated over. |
 | `Droidsaw/Common/Graph/Path.lean` | 6 | `Path.vertices_nonempty`, `Path.vertices_head`, `Path.endpoint_mem`, `Path.source_mem`, `Path.append_vertices`, `Path.split_vertices_sub`. Path-structure lemmas used by the dominator and post-dominator proofs. |
 | `Droidsaw/Common/Graph/Dominators.lean` | 6 | `Dominates.refl`, `Dominates.entry`, `Dominates.trans`, `Dominates.antisymm`, `Dominates.total`, `immediate_dom_unique`. The dominator relation is a partial order; immediate dominators are unique. Backs `dominators_with_rpo` in `droidsaw-common`. CHK algorithm soundness (the iterative-fixpoint-equals-meet correspondence — see CompCert `Dominators.v` for the published Kildall-style proof) is enforced at runtime by `debug_assert!(rpo[0] == entry)` plus fuzz + naive-oracle differential testing, not by a theorem here. |
 | `Droidsaw/Common/Graph/PostDom.lean` | 3 | `PostDominates.refl`, `PostDominates.antisymm`, `immediate_postdom_unique`. The inductive `PostDom.node` / `PostDom.exit` type in `Spec.lean` replaces the Rust implementation's `u32::MAX` sentinel by construction. Backs `post_dominators_with_virtual_exit` in `droidsaw-common`. |
