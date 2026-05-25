@@ -21,6 +21,16 @@ A seventh file, `Droidsaw/Common/Graph/Spec.lean`, holds the relational definiti
 | `Droidsaw/Common/Lattice.lean` | 1 | `propagation_monotonic`. A monotone operator iterated from ⊥ produces an ascending chain. Backs `resolve_consts` in `droidsaw-dex` and the Hermes SSA taint tracker. |
 | `Droidsaw/Hermes/CatchRPO.lean` | 1 | `catch_after_try`. The catch handler appears after the try-region blocks in any RPO that satisfies `IsRPO`. Backs the exception-edge ordering in `droidsaw-hermes` `cfg.rs`. |
 
+## Lean ↔ Rust correspondence
+
+The Lean side establishes that the algorithm has the property. The Rust side establishes that the implementation is the algorithm — verified independently by `#![deny(clippy::unwrap_used, ...)]`, fuzz targets, fixture ratchets, and Kani. Each `.lean` file names the Rust function it backs in a header comment (look for `RUST:` lines). Correspondences are maintained by hand; when a Rust invariant changes, the relevant `.lean` file is updated.
+
+## Lean ↔ Kani migration
+
+When a statement here fits Kani's bounded reach, the Lean file is retired and the obligation moves to a Kani harness in the consuming Rust crate. Past migrations include signing-block constants and MUTF-8 / SSA codec roundtrips.
+
+A second retirement path applies to theorems that turn out to be tautologies over placeholder models — proofs over empty-list stand-ins, `sorry`-stubbed obligations, statements of type `True := trivial`. Those are deleted outright; the invariant stays on the Rust side, enforced by the type system, the call graph, or a runtime gauge.
+
 ## Verify locally
 
 ```sh
@@ -38,16 +48,6 @@ for f in Droidsaw/**/*.lean; do
   echo "$f $(grep -cE '^(theorem|lemma)' "$f")"
 done
 ```
-
-## Lean ↔ Rust correspondence
-
-The Lean side establishes that the algorithm has the property. The Rust side establishes that the implementation is the algorithm — verified independently by `#![deny(clippy::unwrap_used, ...)]`, fuzz targets, fixture ratchets, and Kani. Each `.lean` file names the Rust function it backs in a header comment (look for `RUST:` lines). Correspondences are maintained by hand; when a Rust invariant changes, the relevant `.lean` file is updated.
-
-## Lean ↔ Kani migration
-
-When a statement here fits Kani's bounded reach, the Lean file is retired and the obligation moves to a Kani harness in the consuming Rust crate. Past migrations include signing-block constants and MUTF-8 / SSA codec roundtrips.
-
-A second retirement path applies to theorems that turn out to be tautologies over placeholder models — proofs over empty-list stand-ins, `sorry`-stubbed obligations, statements of type `True := trivial`. Those are deleted outright; the invariant stays on the Rust side, enforced by the type system, the call graph, or a runtime gauge.
 
 ## Toolchain
 
