@@ -8,7 +8,7 @@ This is a Lake workspace (`lakefile.lean`); it is not in the Rust dependency gra
 
 ## What's proved
 
-20 theorems across 6 source files. Counts produced by `grep -cE '^(theorem|lemma)' Droidsaw/**/*.lean`.
+20 theorems across 6 source files. Per-file counts reproducible via `grep -cE '^(theorem|lemma)' Droidsaw/**/*.lean` (see "Verify locally" section below).
 
 A seventh file, `Droidsaw/Common/Graph/Spec.lean`, holds the relational definitions every graph theorem is stated over (`CFG`, `CFG.acyclic`, `Dominates`, `PostDom`, `Path`) and declares no theorems itself.
 
